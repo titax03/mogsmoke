@@ -84,8 +84,7 @@ USER QUESTION: ${question}`;
       config: {
         systemInstruction,
         temperature: 0.35,
-        maxOutputTokens: 512,
-        thinkingConfig: { thinkingBudget: 0 },
+        maxOutputTokens: 1024,
       },
     });
 

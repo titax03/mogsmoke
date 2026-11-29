@@ -716,7 +716,7 @@ export default function UrbanAirQualityDashboard() {
               Commute: <strong>{selectedProfile.commute}</strong>
             </span>
           </div>
-          <span className="text-slate-400">Powered by Gemini 2.5 Flash</span>
+          <span className="text-slate-400">Powered by Gemini 3.8 Flash</span>
         </section>
 
         {/* Recommendations Section */}
