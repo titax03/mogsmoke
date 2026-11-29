@@ -25,7 +25,11 @@ import {
   Wind,
 } from "lucide-react";
 import { RawJsonModal } from "@/components/RawJsonModal";
-import { DEMO_PERSONAS, getAqiSeverity } from "@/lib/constants";
+import {
+  DEMO_PERSONAS,
+  calculateCommunityImpact,
+  getAqiSeverity,
+} from "@/lib/constants";
 import type {
   ActionCard,
   AirQualityData,
@@ -89,6 +93,7 @@ export default function UrbanAirQualityDashboard() {
 
   const aqiRequestSeq = useRef(0);
   const recRequestSeq = useRef(0);
+  const chatMsgSeq = useRef(0);
 
   const fetchRecommendations = useCallback(
     async (aqData: AirQualityData, profile: UserProfile) => {
@@ -261,27 +266,21 @@ export default function UrbanAirQualityDashboard() {
     );
   };
 
-  const simulatorTotals = useMemo(() => {
-    if (!recommendations?.habits) {
-      return { pm25ReductionPct: 0, communityCo2Kg: 0 };
-    }
-    const active = recommendations.habits.filter((h) =>
-      activeHabitIds.includes(h.id)
-    );
-    const rawPct = active.reduce((sum, h) => sum + h.pm25ReductionPct, 0);
-    const householdCo2 = active.reduce((sum, h) => sum + h.co2SavedKg, 0);
-    return {
-      pm25ReductionPct: Math.min(95, Math.round(rawPct)),
-      communityCo2Kg: Math.round(householdCo2 * 1000),
-    };
-  }, [recommendations, activeHabitIds]);
+  const simulatorTotals = useMemo(
+    () =>
+      calculateCommunityImpact(
+        recommendations?.habits ?? [],
+        activeHabitIds
+      ),
+    [recommendations, activeHabitIds]
+  );
 
   const sendChatQuestion = async (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed || !airQuality || chatLoading) return;
 
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: `user-${++chatMsgSeq.current}`,
       role: "user",
       text: trimmed,
       timestamp: new Date().toISOString(),
@@ -313,7 +312,7 @@ export default function UrbanAirQualityDashboard() {
       }
 
       const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
+        id: `assistant-${++chatMsgSeq.current}`,
         role: "assistant",
         text: data.answer,
         timestamp: data.timestamp || new Date().toISOString(),

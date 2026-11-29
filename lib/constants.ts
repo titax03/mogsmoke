@@ -1,4 +1,4 @@
-import type { UserProfile } from "./types";
+import type { HabitToggle, UserProfile } from "./types";
 
 export const DEMO_PERSONAS: UserProfile[] = [
   {
@@ -98,5 +98,36 @@ export function getAqiSeverity(usAqi: number): AqiSeverity {
     bannerClass: "from-red-100 via-rose-50 to-white border-red-300",
     accentTextClass: "text-red-900",
     barColor: "#7f1d1d",
+  };
+}
+
+export interface CommunityImpactSummary {
+  pm25ReductionPct: number;
+  communityCo2Kg: number;
+}
+
+export const MAX_PM25_REDUCTION_PCT = 85;
+export const COMMUNITY_NEIGHBOR_COUNT = 1000;
+
+/**
+ * Computes combined personal PM2.5 reduction (capped at 85%) and
+ * collective 1,000-household weekly CO2 savings for active habits.
+ */
+export function calculateCommunityImpact(
+  habits: HabitToggle[],
+  activeHabitIds: string[]
+): CommunityImpactSummary {
+  if (!habits.length || !activeHabitIds.length) {
+    return { pm25ReductionPct: 0, communityCo2Kg: 0 };
+  }
+
+  const activeSet = new Set(activeHabitIds);
+  const active = habits.filter((h) => activeSet.has(h.id));
+  const rawPct = active.reduce((sum, h) => sum + h.pm25ReductionPct, 0);
+  const householdCo2 = active.reduce((sum, h) => sum + h.co2SavedKg, 0);
+
+  return {
+    pm25ReductionPct: Math.min(MAX_PM25_REDUCTION_PCT, Math.round(rawPct)),
+    communityCo2Kg: Math.round(householdCo2 * COMMUNITY_NEIGHBOR_COUNT),
   };
 }
