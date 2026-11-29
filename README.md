@@ -39,5 +39,4 @@ Standard weather and AQI apps only show a pollution number and tell people to *"
 
 ### 1. Clone the repository
 ```bash
-git clone [https://github.com/titax03/urban-air-quality-assistant.git](https://github.com/titax03/urban-air-quality-assistant.git)
-cd urban-air-quality-assistant
+git clone https://github.com/titax03/mogsmoke
