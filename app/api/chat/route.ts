@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GEMINI_MODEL, getGeminiClient } from "@/lib/gemini";
+import {
+  generateWithFallback,
+  getGeminiClient,
+  isRetryableGeminiError,
+} from "@/lib/gemini";
 import type { AirQualityData, UserProfile } from "@/lib/types";
 
 interface ChatRequestBody {
@@ -78,8 +82,7 @@ USER PROFILE:
 ${recentHistory ? `RECENT CONVERSATION:\n${recentHistory}\n` : ""}
 USER QUESTION: ${question}`;
 
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const response = await generateWithFallback(ai, {
       contents: prompt,
       config: {
         systemInstruction,
@@ -112,6 +115,15 @@ USER QUESTION: ${question}`;
     );
   } catch (error) {
     console.error("Error in /api/chat:", error);
+    if (isRetryableGeminiError(error)) {
+      return NextResponse.json(
+        {
+          error:
+            "All Gemini models are temporarily experiencing high demand. Please retry in a few seconds.",
+        },
+        { status: 503 }
+      );
+    }
     const message =
       error instanceof Error ? error.message : "Failed to answer question.";
     return NextResponse.json({ error: message }, { status: 500 });
